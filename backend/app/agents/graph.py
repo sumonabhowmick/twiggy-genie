@@ -281,6 +281,13 @@ async def tools(state: GenieState, runtime: Runtime[GenieContext]) -> dict:
             args = call.get("args", {})
         else:
             args = _inject_constraints(name, call.get("args") or {}, stated)
+            if name == "search_restaurants" and args.get("cuisine"):
+                # Only filter by a cuisine the user actually mentioned in this chat; a guessed cuisine (e.g.
+                # "North Indian" for "jain food") can hide every matching dish.
+                said = " ".join(m.content for m in state["messages"] if isinstance(m, HumanMessage) and isinstance(m.content, str)
+                                and not m.content.startswith("SYSTEM NOTE")).lower()
+                if not any(w in said for w in str(args["cuisine"]).lower().split()):
+                    args = {k: v for k, v in args.items() if k != "cuisine"}
             ctx.emit({"type": "tool_start", "id": call["id"], "name": name, "label": TOOL_LABELS.get(name, name),
                       "args": args})
             try:
