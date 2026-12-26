@@ -34,7 +34,7 @@ async def startup() -> None:
     from app.agents.graph import build_graph
 
     _pool = AsyncConnectionPool(
-        settings.psycopg_url, min_size=1, max_size=5, open=False,
+        settings.psycopg_url, min_size=1, max_size=3, open=False,  # small: hosted poolers cap connections
         kwargs={"autocommit": True, "prepare_threshold": 0, "row_factory": dict_row},
         check=AsyncConnectionPool.check_connection,  # drop dead connections (hosted PG idle timeouts)
     )

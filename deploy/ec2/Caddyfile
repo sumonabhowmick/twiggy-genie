@@ -1,0 +1,21 @@
+# Twiggy Genie: HTTPS (automatic Let's Encrypt), React build + API/MCP reverse proxy.
+__DOMAIN__ {
+	encode gzip
+
+	@backend path /api/* /mcp /mcp/* /health /docs /openapi.json /.well-known/*
+	handle @backend {
+		# flush_interval -1: stream chat replies and live order updates (SSE) without buffering
+		reverse_proxy 127.0.0.1:8000 {
+			flush_interval -1
+		}
+	}
+
+	handle {
+		root * __APP_DIR__/frontend/dist
+		@assets path /assets/* /dishes/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header /index.html Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

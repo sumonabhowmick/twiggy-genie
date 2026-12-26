@@ -14,9 +14,10 @@ class Base(DeclarativeBase):
 
 engine = create_engine(
     get_settings().database_url,
-    pool_pre_ping=True,  # survives hosted-Postgres idle disconnects (e.g. Neon)
-    pool_size=5,
-    max_overflow=10,
+    pool_pre_ping=True,  # survives hosted-Postgres idle disconnects (Supabase, Neon)
+    pool_size=get_settings().db_pool_size,
+    max_overflow=get_settings().db_max_overflow,
+    pool_recycle=1800,
 )
 SessionLocal = sessionmaker(bind=engine, expire_on_commit=False)
 

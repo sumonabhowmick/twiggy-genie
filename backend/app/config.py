@@ -20,6 +20,10 @@ class Settings(BaseSettings):
     database_url: str = Field(..., description="postgresql+psycopg://user:pass@host:5432/db")
     jwt_secret_key: str = Field(..., min_length=32)
 
+    # Connection pool (keep small for hosted poolers such as Supabase's session pooler)
+    db_pool_size: int = 5
+    db_max_overflow: int = 5
+
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 120
     eval_token_expire_minutes: int = 24 * 60

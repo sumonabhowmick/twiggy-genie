@@ -14,6 +14,8 @@ os.environ["DATABASE_URL"] = base_url
 os.environ["OPENAI_API_KEY"] = ""  # agent disabled in unit/integration tests
 os.environ.setdefault("ORDER_SIMULATION_SPEED", "60")
 os.environ["EMAIL_VERIFICATION"] = "false"  # most tests sign up/log in directly; test_auth turns it on
+os.environ["SMTP_HOST"] = ""          # tests never send real email, whatever backend/.env says
+os.environ["OTP_DEMO_MODE"] = "true"
 
 import pytest  # noqa: E402
 import socket  # noqa: E402
