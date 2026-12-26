@@ -114,13 +114,13 @@ def test_closed_restaurant_and_injection_not_exposed(server_url):
     run(with_session(server_url, token_for(server_url, diet="nonveg"), go))
 
 
-def test_search_in_another_city_says_it_does_not_deliver(server_url):
+def test_search_in_another_city_offers_nothing_undeliverable(server_url):
     token = token_for(server_url, diet="nonveg", allergens=[], city="Bengaluru")
 
     async def flow(session):
         home = (await session.call_tool("search_restaurants", {"query": "dosa"})).structuredContent
         assert home["restaurants"] and all(r["delivers_to_user"] for r in home["restaurants"])
         away = (await session.call_tool("search_restaurants", {"city": "Mumbai"})).structuredContent
-        assert away["restaurants"] and not any(r["delivers_to_user"] for r in away["restaurants"])
-        assert "don't deliver" in away["note"]
+        assert away["restaurants"] == [] and away["total_restaurants"] == 0      # nothing that can't deliver
+        assert "deliver only within their own city" in away["note"] and "Bengaluru" in away["note"]
     run(with_session(server_url, token, flow))

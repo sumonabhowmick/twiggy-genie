@@ -53,7 +53,7 @@ def register_tools(mcp: FastMCP) -> None:
     async def search_restaurants(
         ctx: Context,
         query: Annotated[str | None, Field(description="Dish, restaurant or cuisine words, e.g. 'paneer biryani'")] = None,
-        city: Annotated[str | None, Field(description="Defaults to the user's city")] = None,
+        city: Annotated[str | None, Field(description="Defaults to the user's city. Restaurants deliver only within the user's own city, so another city returns no restaurants (with a note).")] = None,
         cuisine: Annotated[str | None, Field(description="South Indian, Chinese, Street Food, Healthy, North Indian, Seafood, Biryani, Desserts")] = None,
         diet: Annotated[Literal["veg", "jain", "eggetarian", "nonveg"] | None, Field(description="Extra diet restriction for this request (can only tighten the profile)")] = None,
         allergens: Annotated[list[str] | None, Field(description="Extra allergens to exclude, e.g. ['peanut']")] = None,
@@ -70,7 +70,16 @@ def register_tools(mcp: FastMCP) -> None:
         filters = SearchFilters(query=query, city=city, cuisine=cuisine, diet=diet, allergens=allergens,
                                 max_price=max_price, min_rating=min_rating, max_eta_minutes=max_eta_minutes,
                                 min_spice_level=min_spice_level, max_spice_level=max_spice_level, limit=limit)
-        return SearchOutput.model_validate(await _run(ctx, lambda db, u: restaurant_service.search(db, u, filters)))
+        def run(db, user):
+            out = restaurant_service.search(db, user, filters)
+            if out["city"] != user.city:
+                # Only restaurants that can deliver to this user are ever offered over MCP.
+                out = {**out, "restaurants": [], "total_restaurants": 0,
+                       "note": f"Twiggy restaurants deliver only within their own city, and this user is in {user.city}, "
+                               f"so {out['city']} restaurants can't take their order. Search without the city argument "
+                               f"to see {user.city} restaurants."}
+            return out
+        return SearchOutput.model_validate(await _run(ctx, run))
 
     @mcp.tool(annotations=READ_ONLY)
     async def get_menu(
