@@ -66,6 +66,31 @@ place_order   {"confirmation_id": "cnf_…"}     -> {"order_id": "…", "status"
 
 `place_order` **never** succeeds without a valid, unexpired, unused confirmation for the user's *current* cart and profile. Above ₹2,000 it also needs `high_value_acknowledged=true`; above the user's default budget it needs `budget_acknowledged=true`.
 
+## Feature status
+
+| Item | Status | Where / how verified |
+|---|---|---|
+| Test token `POST /api/eval/token`, MCP at `/mcp` with per-user bearer | ✅ Done | Live contract checks; `tests/test_mcp.py` |
+| M1 Auth and profile (signup, login, address, diet, allergens, budget, per-user data) | ✅ Done | `tests/test_auth.py`; email-code 2FA, forgot password |
+| M2 Commerce API (filters, ETA, menus, carts, lifecycle simulator, closed restaurants) | ✅ Done | `tests/test_commerce.py`, `tests/test_orders.py`; live order PLACED → DELIVERED |
+| M3 MCP server (8 typed tools, auth, confirmation id) | ✅ Done | Official MCP Inspector + Python MCP client against the live server; 60/60 attack checks |
+| M4 Genie (multi-turn edits, one clarifying question, preview then "yes") | ✅ Done | 10/10 custom scenarios on the live server |
+| M5 Guardrails in code (allergen, diet, > ₹2,000, injected text) | ✅ Done | `tests/test_guardrails.py`, `tests/test_confirmation.py`; evals 0 violations |
+| M6 Evals (40 intents, success, violations, tool calls, latency, cost) | ✅ Done | `evals/run_evals.py`; 40/40 local and on the live server |
+| G1 Streaming replies with a readable tool trace | ✅ Done | SSE `/api/chat/stream` |
+| G2 Preference memory ("your usual") | ✅ Done | Home "Your usual" / "Order again", Genie context |
+| G3 Live order tracking pushed into chat | ✅ Done | SSE `/api/orders/{id}/stream`, map in chat |
+| Bonus: voice, Hinglish, group orders, time/weather suggestions | ✅ Done | Voice needs a browser with speech support (Chrome/Edge) |
+| Deployment (AWS EC2 + Supabase, HTTPS) | ✅ Live | https://13-54-150-103.sslip.io |
+
+## AI usage log
+
+- **Coding assistant:** I built this with Claude Code (Anthropic) as a pair programmer: scaffolding, backend and frontend code, tests, the eval harness, deployment scripts, debugging and docs. I set the requirements and product decisions, reviewed the changes, tested them in the browser and on the live server, and asked for fixes when something was wrong.
+- **Decisions I made:** keep the dataset values verbatim; minimal signup with optional onboarding; browse-vs-order behaviour for Genie; up to 3 restaurant carts with a "Place all" checkout; email-code 2FA and forgot password; cooking notes, search suggestions and notifications; AWS EC2 + Supabase hosting; 5× order simulation on the live server so cancelling stays possible for a few minutes.
+- **How AI output was checked:** 89 backend tests, the 40-intent eval on my laptop and on the live server, 10 multi-turn scenarios, a 60-check MCP attack script and browser walkthroughs (desktop and mobile).
+- **AI mistakes caught and fixed:** Genie quietly ordering from a different restaurant when the named one didn't exist (found by the deployed eval run); Genie guessing a cuisine and finding nothing; budget warnings for users who never set a budget; an update script that built but didn't restart the service; a settings template with the wrong delivery-speed values.
+- **At runtime:** Genie uses OpenAI `gpt-4.1-mini` with tool calling over this project's own MCP server; the safety rules are enforced in backend code, not by the model.
+
 ## Features
 
 - **M1** Signup/login (bcrypt, JWT). Signup asks only for name, email and password; a skippable 3-step onboarding then collects city/address, diet and allergens/budget (all editable later in Profile). Until set, the user eats everything with no declared allergens, and `preview_order`/`place_order` refuse with `ADDRESS_REQUIRED` while there is no delivery address. Email codes protect both steps: signup first emails a 6-digit code (`POST /api/auth/signup/code`) and the account is created only with that code (`email_code` on `POST /api/auth/signup`); login is two-factor: a correct password returns a `challenge_id` and emails a code, and `POST /api/auth/login/verify` with that code returns the token, so neither the password nor the code alone logs anyone in. Forgot password: `POST /api/auth/password/forgot` emails a code (same reply whether or not the account exists) and `POST /api/auth/password/reset` sets the new password with it and logs the user in; the shared demo account can't be reset. Codes are 6 digits from a CSPRNG, valid 5 minutes, 5 tries, single use, voided by a newer code, stored only as an HMAC hash, and the email is masked in responses. Set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD` and `SMTP_FROM` to email the codes; with no mail server and `OTP_DEMO_MODE=true` (the default) the page shows the code and says it is demo mode. Set `OTP_DEMO_MODE=false` in production. `EMAIL_VERIFICATION=false` turns codes off (used by the unit tests). `/api/eval/token` is unaffected. Per-user carts, orders and conversations; rate-limited auth.

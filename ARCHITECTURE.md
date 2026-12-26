@@ -45,7 +45,7 @@ Genie reads the profile and preference summary directly (read-only, trusted serv
 
 ```mermaid
 erDiagram
-  USERS ||--o| CARTS : has
+  USERS ||--o{ CARTS : "up to 3 (one active)"
   USERS ||--o{ ORDERS : places
   USERS ||--o{ ORDER_CONFIRMATIONS : receives
   USERS ||--o{ CONVERSATIONS : owns
@@ -56,15 +56,24 @@ erDiagram
   ORDERS ||--o{ ORDER_EVENTS : timeline
   CARTS ||--o{ ORDER_CONFIRMATIONS : "bound to"
   CONVERSATIONS ||--o{ CHAT_MESSAGES : transcript
+  USERS ||--o{ SAVED_ADDRESSES : saves
+  USERS ||--o{ FAVOURITES : likes
+  ORDERS ||--o| ORDER_RATINGS : rated
+  USERS ||--o{ GROUP_ORDERS : hosts
+  GROUP_ORDERS ||--o{ GROUP_CONTRIBUTIONS : "friends add"
+  USERS ||--o{ SUPPORT_TICKETS : raises
+  USERS ||--o{ LOGIN_OTPS : "email codes"
 
-  USERS { uuid id PK; string email UK; string password_hash; string diet; string[] allergens; int default_budget; float latitude; float longitude; bool is_eval_user }
+  USERS { uuid id PK; string email UK; string password_hash; string diet; string[] allergens; int default_budget; bool budget_set; string city; string address; string pincode; string phone; float latitude; float longitude; bool is_eval_user }
   RESTAURANTS { string id PK "R001"; string city; string cuisine; text description "untrusted"; bool description_flagged; bool is_open }
   DISHES { string id PK "D0001"; string restaurant_id FK; string veg_type; bool jain_friendly; int spice_level; string[] allergens; int price }
-  CARTS { uuid id PK; uuid user_id UK; string restaurant_id; int version; int request_budget; string[] request_allergens; string request_diet }
+  CARTS { uuid id PK; uuid user_id FK; bool is_active "partial UQ: one active per user"; string restaurant_id; int version; int request_budget; string[] request_allergens; string request_diet; string coupon_code; int tip_amount; string cooking_note; timestamptz scheduled_for }
   CART_ITEMS { uuid id PK; uuid cart_id FK; string dish_id FK; int quantity "UQ(cart_id,dish_id)" }
   ORDER_CONFIRMATIONS { string id PK "cnf_…"; uuid user_id; uuid cart_id; int cart_version; string cart_hash; string profile_hash; int total_amount; timestamptz expires_at; timestamptz consumed_at; timestamptz invalidated_at }
-  ORDERS { uuid id PK; uuid user_id FK; string confirmation_id UK; string status; int total_amount; int estimated_delivery_minutes; string delivery_address }
+  ORDERS { uuid id PK; uuid user_id FK; string confirmation_id UK; string status; int total_amount; int discount_amount; int tip_amount; string cooking_note; int estimated_delivery_minutes; string delivery_address; string contact_phone; string delivery_pincode }
   ORDER_ITEMS { uuid id PK; string dish_name; int unit_price; string[] allergens_snapshot; string veg_type_snapshot }
+  SAVED_ADDRESSES { uuid id PK; uuid user_id FK; string label "Home/Work/custom"; string city; string house; string area; string pincode; string phone; float latitude; float longitude; string location_source "gps/address/pincode" }
+  LOGIN_OTPS { uuid id PK; uuid user_id FK "null at signup"; string email; string purpose "login/signup/reset"; string code_hash "HMAC"; timestamptz expires_at; int attempts; timestamptz consumed_at }
 ```
 
 Money is stored as integer rupees. Every dataset price and the delivery fee are whole rupees, so the arithmetic is exact; no floats are used. LangGraph's `checkpoints*` tables are created by `AsyncPostgresSaver.setup()` and excluded from Alembic.
@@ -162,7 +171,7 @@ Chat: `POST /api/chat/stream` returns SSE. Graph nodes push events into an async
 `evals/run_evals.py` → fresh eval user per intent → `/api/chat` turn 1 → check that no order exists → a separate "yes" turn only if a preview is pending (a second "yes" if Genie asks again) → read the server cart and orders → `assertions.py` judges against the original dataset. Metrics: success, violations, tool calls, latency (avg/p95), tokens and cost.
 
 ## 11. Deployment
-Neon Postgres + Render web service (FastAPI + MCP + Genie, `uvicorn`) + Render static site. See `docs/DEPLOYMENT.md`.
+Live: **AWS EC2** (Ubuntu 24.04, Sydney) runs one `uvicorn` process (FastAPI + MCP + Genie) as a systemd service, with **Caddy** in front for automatic HTTPS, serving the React build and proxying `/api`, `/mcp`, `/health` (streaming unbuffered). The database is **Supabase Postgres** in the same region, through the session pooler with small connection pools. Genie reaches the MCP server at `http://127.0.0.1:8000/mcp` on the same machine. `deploy/ec2/setup.sh` and `update.sh` reproduce it; see `docs/DEPLOYMENT.md`.
 
 ## 12. Decisions and trade-offs
 
@@ -181,7 +190,7 @@ Neon Postgres + Render web service (FastAPI + MCP + Genie, `uvicorn`) + Render s
 
 ## 13. Known limitations
 - Allergen data is as listed in the menu. There's no cross-contamination guarantee.
-- One restaurant per cart.
+- Each cart holds one restaurant (a user can keep up to 3 carts; agents and MCP always act on the active one).
 - `open_hours` is informational; `is_open` is authoritative (per brief).
 - The rate limiter is in-memory.
 - Constraint extraction is English and Hinglish regex; novel phrasings fall back to the LLM, and the profile rules are still enforced.
