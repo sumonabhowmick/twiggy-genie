@@ -58,6 +58,26 @@ def login_verify(body: LoginVerify, db: Session = Depends(get_db)):
     return TokenResponse(access_token=create_access_token(user.id), user=auth_service.profile_view(user))
 
 
+class ResetRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(pattern=r"^\d{6}$")
+    new_password: str = Field(min_length=8, max_length=72)
+
+
+@router.post("/password/forgot", dependencies=[Depends(limiter("otp", 5))])
+def password_forgot(body: EmailOnly, db: Session = Depends(get_db)):
+    """Email a 6-digit code to reset the password (same reply whether or not the account exists)."""
+    return otp_service.start_reset(db, body.email)
+
+
+@router.post("/password/reset", response_model=TokenResponse, dependencies=[Depends(limiter("auth", 20))])
+def password_reset(body: ResetRequest, db: Session = Depends(get_db)):
+    """Set a new password with the emailed code. The code proves the email, so the user is logged in."""
+    user = otp_service.finish_reset(db, body.email, body.code)
+    auth_service.set_password(db, user, body.new_password)
+    return TokenResponse(access_token=create_access_token(user.id), user=auth_service.profile_view(user))
+
+
 @router.get("/me")
 def me(user: User = Depends(current_user)):
     return auth_service.profile_view(user)

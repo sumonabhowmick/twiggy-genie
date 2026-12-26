@@ -10,6 +10,7 @@ interface AuthState {
   login: (email: string, password: string) => Promise<CodeChallenge | null>
   verifyLogin: (challengeId: string, code: string) => Promise<void>
   signup: (body: Record<string, unknown>) => Promise<void>
+  resetPassword: (email: string, code: string, newPassword: string) => Promise<void>
   logout: () => void
   refresh: () => Promise<void>
   setUser: (u: Profile) => void
@@ -49,9 +50,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const res = await api<{ access_token: string; user: Profile }>('/api/auth/signup', { method: 'POST', json: body })
     tokenStore.set(res.access_token); setUser(res.user)
   }
+  const resetPassword = async (email: string, code: string, newPassword: string) => {
+    const res = await api<{ access_token: string; user: Profile }>('/api/auth/password/reset', { method: 'POST', json: { email, code, new_password: newPassword } })
+    tokenStore.set(res.access_token); setUser(res.user)
+  }
   const logout = () => { tokenStore.clear(); setUser(null) }
 
-  return <AuthContext.Provider value={{ user, loading, login, verifyLogin, signup, logout, refresh, setUser }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, loading, login, verifyLogin, signup, resetPassword, logout, refresh, setUser }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

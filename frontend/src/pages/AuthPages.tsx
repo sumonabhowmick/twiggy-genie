@@ -194,12 +194,81 @@ export function LoginPage() {
           <Field id="password" label="Password" icon={Lock}>
             <PasswordInput value={password} onChange={setPassword} autoComplete="current-password" />
           </Field>
+          <p className="-mt-2 text-right"><Link to="/forgot" state={{ email }} className="text-sm font-semibold text-brand-600 hover:underline">Forgot password?</Link></p>
           {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}
           <button className="btn-primary w-full py-3.5 text-base" disabled={busy}>{busy ? <><Loader2 size={17} className="animate-spin" />Logging in…</> : <>Log in<ArrowRight size={17} /></>}</button>
           <p className="flex items-center justify-center gap-1.5 text-xs text-ink/45"><ShieldCheck size={13} />We'll email you a code to confirm it's you.</p>
         </form>
       )}
       <p className="mt-4 text-center text-sm text-ink/55">New to Twiggy? <Link to="/signup" state={{ from }} className="font-semibold text-brand-600">Create an account</Link></p>
+    </Shell>
+  )
+}
+
+export function ForgotPasswordPage() {
+  const { resetPassword, user } = useAuth()
+  const navigate = useNavigate()
+  const [alreadyIn] = useState(Boolean(user))
+  const [email, setEmail] = useState((useLocation().state as { email?: string } | null)?.email ?? '')
+  const [sent, setSent] = useState<{ message: string; demo_code?: string } | null>(null)
+  const [code, setCode] = useState(''); const [password, setPassword] = useState('')
+  const [cooldown, setCooldown] = useState(0)
+  const [error, setError] = useState<string | null>(null); const [busy, setBusy] = useState(false)
+  useEffect(() => { if (!cooldown) return; const t = setTimeout(() => setCooldown(c => c - 1), 1000); return () => clearTimeout(t) }, [cooldown])
+  const message = (err: unknown, fallback: string) => err instanceof ApiError ? err.message : fallback
+
+  async function send(e?: FormEvent) {
+    e?.preventDefault(); setBusy(true); setError(null)
+    try { setSent(await api<{ message: string; demo_code?: string }>('/api/auth/password/forgot', { method: 'POST', json: { email } })); setCode(''); setCooldown(30) }
+    catch (err) { setError(message(err, 'Could not send the code')) }
+    setBusy(false)
+  }
+  async function reset(e: FormEvent) {
+    e.preventDefault(); setBusy(true); setError(null)
+    try { await resetPassword(email, code, password); navigate('/home', { replace: true }) }
+    catch (err) { setError(message(err, 'Could not reset the password')) }
+    setBusy(false)
+  }
+  if (alreadyIn) return <Navigate to="/home" replace />
+  return (
+    <Shell mode="login" title={sent ? 'Set a new password' : 'Forgot your password?'}
+      subtitle={sent ? 'Enter the code we emailed you and choose a new password.' : "Enter your account email and we'll send you a code to reset it."}>
+      {!sent ? (
+        <form onSubmit={send} className="space-y-4">
+          <Field id="email" label="Email" icon={Mail}>
+            <input id="email" type="email" className="input py-3 pl-10" placeholder="you@example.com" value={email} onChange={e => setEmail(e.target.value)} required autoComplete="email" autoFocus />
+          </Field>
+          {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}
+          <button className="btn-primary w-full py-3.5 text-base" disabled={busy}>{busy ? <Loader2 size={17} className="animate-spin" /> : <>Send code<ArrowRight size={17} /></>}</button>
+        </form>
+      ) : (
+        <form onSubmit={reset} className="space-y-4">
+          <div className="flex items-start gap-3 rounded-xl bg-brand-50 px-4 py-3 text-sm text-brand-800">
+            <ShieldCheck size={18} className="mt-0.5 shrink-0" />
+            <p>{sent.message} <button type="button" className="font-semibold underline-offset-2 hover:underline" onClick={() => { setSent(null); setError(null) }}>Change</button></p>
+          </div>
+          {sent.demo_code && (
+            <p className="rounded-xl border border-dashed border-amber-300 bg-amber-50 px-3 py-2.5 text-sm text-amber-900">
+              <b>Demo:</b> here's your code: <span data-testid="demo-code" className="font-mono text-base font-bold tracking-widest">{sent.demo_code}</span>
+            </p>
+          )}
+          <div>
+            <label className="label" htmlFor="otp-code">6-digit code</label>
+            <input id="otp-code" inputMode="numeric" autoComplete="one-time-code" maxLength={6} autoFocus
+              className="input py-3 text-center font-mono text-2xl font-bold tracking-[0.6em]" placeholder="••••••"
+              value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} />
+          </div>
+          <Field id="password" label="New password" icon={Lock}>
+            <PasswordInput value={password} onChange={setPassword} autoComplete="new-password" minLength={8} />
+          </Field>
+          {error && <p role="alert" className="rounded-xl bg-red-50 px-3 py-2.5 text-sm text-red-700">{error}</p>}
+          <button className="btn-primary w-full py-3.5 text-base" disabled={busy || code.length !== 6 || password.length < 8}>{busy ? <Loader2 size={17} className="animate-spin" /> : <>Reset password & log in<ArrowRight size={17} /></>}</button>
+          <p className="text-center text-sm text-ink/55">
+            {cooldown ? <>Didn't get it? Resend in {cooldown}s</> : <button type="button" className="font-semibold text-brand-600" onClick={() => send()}>Resend code</button>}
+          </p>
+        </form>
+      )}
+      <p className="mt-4 text-center text-sm text-ink/55">Remembered it? <Link to="/login" className="font-semibold text-brand-600">Back to log in</Link></p>
     </Shell>
   )
 }

@@ -50,6 +50,12 @@ def signup(db: Session, *, name: str, email: str, password: str, city: str, addr
     return user, create_access_token(user.id)
 
 
+def set_password(db: Session, user: User, password: str) -> None:
+    user.password_hash = hash_password(password)
+    invalidate_confirmations(db, user.id)  # a password change voids open order previews too
+    db.commit()
+
+
 def check_password(db: Session, email: str, password: str) -> User:
     user = db.scalar(select(User).where(User.email == email.strip().lower()))
     # Same error for unknown email and wrong password (no account enumeration).

@@ -6,7 +6,7 @@ import { FloatingCartBar } from './components/FloatingCartBar'
 import { Footer } from './components/Footer'
 import { useAuth } from './context/AuthContext'
 import LandingPage from './pages/LandingPage'
-import { LoginPage, SignupPage } from './pages/AuthPages'
+import { ForgotPasswordPage, LoginPage, SignupPage } from './pages/AuthPages'
 import OnboardingPage from './pages/OnboardingPage'
 import HomePage from './pages/HomePage'
 import ChatPage from './pages/ChatPage'
@@ -41,6 +41,7 @@ export default function App() {
           <Route path="/" element={user ? <Navigate to="/home" replace /> : <LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
+          <Route path="/forgot" element={<ForgotPasswordPage />} />
           <Route path="/welcome" element={<Protected><OnboardingPage /></Protected>} />
           <Route path="/home" element={<Protected><HomePage /></Protected>} />
           <Route path="/chat" element={<Protected><ChatPage /></Protected>} />

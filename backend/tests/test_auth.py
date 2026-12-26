@@ -224,3 +224,28 @@ def test_demo_account_code_is_shown_on_screen(client, monkeypatch):
     assert step["otp_required"] and len(step["demo_code"]) == 6
     ok = client.post("/api/auth/login/verify", json={"challenge_id": step["challenge_id"], "code": step["demo_code"]}).json()
     assert ok["user"]["email"] == s.demo_email and ok["user"]["address"]
+
+
+def test_forgot_password_with_emailed_code(client, monkeypatch):
+    from app.security import rate_limit
+    rate_limit._hits.clear()
+    email = f"reset-{uuid.uuid4().hex[:8]}@example.com"
+    client.post("/api/auth/signup", json={"name": "R", "email": email, "password": "old-pass-123"})
+    unknown = client.post("/api/auth/password/forgot", json={"email": "nobody-" + email}).json()
+    sent = client.post("/api/auth/password/forgot", json={"email": email}).json()
+    assert "demo_code" not in unknown and "challenge_id" not in sent                       # no enumeration hints
+    code = sent["demo_code"]                                                                # demo mode in tests
+    wrong = "000000" if code != "000000" else "111111"
+    assert client.post("/api/auth/password/reset", json={"email": email, "code": wrong, "new_password": "new-pass-456"}).status_code == 401
+    ok = client.post("/api/auth/password/reset", json={"email": email, "code": code, "new_password": "new-pass-456"})
+    assert ok.status_code == 200 and ok.json()["user"]["email"] == email
+    assert client.post("/api/auth/password/reset", json={"email": email, "code": code, "new_password": "x-pass-789"}).status_code == 401  # single use
+    assert client.post("/api/auth/login", json={"email": email, "password": "old-pass-123"}).status_code == 401
+    assert client.post("/api/auth/login", json={"email": email, "password": "new-pass-456"}).status_code == 200
+
+
+def test_demo_account_password_cannot_be_reset(client):
+    from app.security import rate_limit
+    rate_limit._hits.clear()
+    r = client.post("/api/auth/password/forgot", json={"email": get_settings().demo_email})
+    assert r.status_code == 403 and "demo account" in r.json()["error"]["message"]

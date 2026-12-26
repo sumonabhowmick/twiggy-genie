@@ -40,7 +40,7 @@ def _send_email(to: str, code: str, purpose: str) -> bool:
     s = get_settings()
     if not (s.smtp_host and s.smtp_from):
         return False
-    what = "login" if purpose == "login" else "sign-up verification"
+    what = {"login": "login", "signup": "sign-up verification", "reset": "password reset"}.get(purpose, purpose)
     msg = EmailMessage()
     msg["Subject"] = f"{code} is your Twiggy {what} code"
     msg["From"], msg["To"] = s.smtp_from, to
@@ -116,6 +116,38 @@ def finish_login(db: Session, challenge_id: str, code: str) -> User:
         cid = None
     otp = None if cid is None else db.scalar(
         select(LoginOtp).where(LoginOtp.id == cid, LoginOtp.purpose == "login").with_for_update())
+    _check(db, otp, code)
+    user = db.get(User, otp.user_id) if otp.user_id else None
+    if user is None:
+        raise TwiggyError("OTP_INVALID", "That code is wrong or has been used. Request a new one.")
+    return user
+
+
+# ----- forgot password -----
+RESET_GENERIC = "If an account exists for this email, we've sent a 6-digit code to reset the password. It's valid for 5 minutes."
+
+
+def start_reset(db: Session, email: str) -> dict:
+    """Same answer whether or not the account exists (no account enumeration)."""
+    email = email.strip().lower()
+    if email == get_settings().demo_email.lower():
+        # Its codes are shown on screen, so anyone could otherwise lock reviewers out of the shared demo account.
+        raise TwiggyError("FORBIDDEN", "The demo account's password can't be changed. Use the password in the README.")
+    user = db.scalar(select(User).where(User.email == email, User.is_eval_user.is_(False)))
+    if user is None:
+        return {"otp_required": True, "message": RESET_GENERIC, "demo": False}
+    out = _issue(db, purpose="reset", email=email, user_id=user.id)
+    if not out.get("demo_code"):
+        out["message"] = RESET_GENERIC
+    out.pop("challenge_id", None)
+    return out
+
+
+def finish_reset(db: Session, email: str, code: str) -> User:
+    email = email.strip().lower()
+    otp = db.scalar(select(LoginOtp).where(LoginOtp.email == email, LoginOtp.purpose == "reset",
+                                           LoginOtp.consumed_at.is_(None))
+                    .order_by(LoginOtp.created_at.desc()).with_for_update())
     _check(db, otp, code)
     user = db.get(User, otp.user_id) if otp.user_id else None
     if user is None:
