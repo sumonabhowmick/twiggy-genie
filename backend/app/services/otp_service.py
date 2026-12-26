@@ -58,6 +58,19 @@ def _send_email(to: str, code: str, purpose: str) -> bool:
         return False
 
 
+# Reserved by RFC 2606 / 6761: these domains can never receive email or belong to a real person, so a code sent there
+# is lost. Testers often use them (e.g. testuser@example.com); for them the code is shown on screen instead.
+_RESERVED_DOMAINS = ("example.com", "example.org", "example.net")
+_RESERVED_SUFFIXES = (".test", ".example", ".invalid", ".localhost")
+
+
+def is_reserved_test_email(email: str) -> bool:
+    domain = email.rsplit("@", 1)[-1].lower()
+    subdomain_of_reserved = domain.endswith(tuple("." + d for d in _RESERVED_DOMAINS))
+    return (domain in _RESERVED_DOMAINS or subdomain_of_reserved or domain.endswith(_RESERVED_SUFFIXES)
+            or domain in {x.lstrip(".") for x in _RESERVED_SUFFIXES})
+
+
 def _issue(db: Session, *, purpose: str, email: str, user_id: uuid.UUID | None) -> dict:
     s = get_settings()
     now = utcnow()
@@ -74,6 +87,10 @@ def _issue(db: Session, *, purpose: str, email: str, user_id: uuid.UUID | None) 
     if email == s.demo_email.lower():
         out["demo"], out["demo_code"] = True, code  # documented demo account: no real inbox
         out["message"] = "Demo account: the code is shown below (no email is sent)."
+        return out
+    if is_reserved_test_email(email):
+        out["demo"], out["demo_code"] = True, code  # reserved test domain: email could never arrive
+        out["message"] = "Test email address: it can't receive email, so the code is shown below."
         return out
     if not _send_email(email, code, purpose):
         if not s.otp_demo_mode:

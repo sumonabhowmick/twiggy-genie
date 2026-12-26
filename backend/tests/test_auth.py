@@ -249,3 +249,18 @@ def test_demo_account_password_cannot_be_reset(client):
     rate_limit._hits.clear()
     r = client.post("/api/auth/password/forgot", json={"email": get_settings().demo_email})
     assert r.status_code == 403 and "demo account" in r.json()["error"]["message"]
+
+
+def test_reserved_test_domains_show_the_code(client, monkeypatch):
+    from app.security import rate_limit
+    rate_limit._hits.clear()
+    s = get_settings()
+    monkeypatch.setattr(s, "email_verification", True)
+    monkeypatch.setattr(s, "otp_demo_mode", False)                    # production settings: real email only...
+    monkeypatch.setattr(s, "smtp_host", "smtp.example.invalid")
+    monkeypatch.setattr(s, "smtp_from", "noreply@example.invalid")
+    email = f"tester-{uuid.uuid4().hex[:6]}@example.com"
+    sent = client.post("/api/auth/signup/code", json={"email": email}).json()
+    assert len(sent["demo_code"]) == 6 and "Test email address" in sent["message"]   # ...except reserved test domains
+    ok = client.post("/api/auth/signup", json={"name": "T", "email": email, "password": "s3cret-pass", "email_code": sent["demo_code"]})
+    assert ok.status_code == 201
