@@ -1,0 +1,62 @@
+# Render Blueprint (https://render.com/docs/blueprint-spec).
+# Backend = FastAPI + MCP (/mcp) + Genie in one web service. Frontend = static site.
+# Database: Neon (external, persistent). Set DATABASE_URL as a secret in the dashboard.
+services:
+  - type: web
+    name: twiggy-genie-api
+    runtime: python
+    rootDir: backend
+    plan: starter            # free plan sleeps after inactivity; the brief needs it up until 31 Jan
+    buildCommand: pip install -r requirements.txt
+    preDeployCommand: alembic upgrade head && python -m scripts.seed_data
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --proxy-headers --forwarded-allow-ips="*"
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.7
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
+      - key: LLM_INPUT_PRICE_PER_1M
+        value: "0.40"
+      - key: LLM_OUTPUT_PRICE_PER_1M
+        value: "1.60"
+      - key: PUBLIC_BASE_URL
+        sync: false          # e.g. https://twiggy-genie-api.onrender.com
+      - key: MCP_SERVER_URL
+        sync: false          # e.g. https://twiggy-genie-api.onrender.com/mcp
+      - key: FRONTEND_URL
+        sync: false          # e.g. https://twiggy-genie.onrender.com
+      - key: ORDER_SIMULATION_SPEED
+        value: "20"
+  - type: web
+    name: twiggy-genie-web
+    runtime: static
+    rootDir: frontend
+    buildCommand: npm ci && npm run build
+    staticPublishPath: dist
+    headers:
+      # Vite gives built files content-hashed names, so they can be cached forever.
+      - path: /assets/*
+        name: Cache-Control
+        value: public, max-age=31536000, immutable
+      # Dish photos rarely change; a week in the browser cache, revalidated after.
+      - path: /dishes/*
+        name: Cache-Control
+        value: public, max-age=604800
+      # The HTML shell must always be fresh so a new deploy is picked up at once.
+      - path: /index.html
+        name: Cache-Control
+        value: no-cache
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html
+    envVars:
+      - key: VITE_API_BASE_URL
+        sync: false          # the backend URL

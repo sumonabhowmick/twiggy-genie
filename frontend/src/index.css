@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-50: #fff4ef;
+  --color-brand-100: #ffe4d6;
+  --color-brand-200: #ffc5a8;
+  --color-brand-300: #ffa47a;
+  --color-brand-500: #f2622e;
+  --color-brand-600: #dc4f1c;
+  --color-brand-700: #b53d13;
+  --color-cream: #fbf8f4;
+  --color-ink: #1f1a17;
+  --font-sans: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+
+  --animate-fade-in: fade-in 0.25s ease-out both;
+  --animate-slide-up: slide-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.25s cubic-bezier(0.2, 0.8, 0.2, 1.4) both;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  --animate-marquee-up: marquee-up 45s linear infinite;
+  --animate-marquee-down: marquee-down 45s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes fade-in { from { opacity: 0 } to { opacity: 1 } }
+  @keyframes slide-up { from { opacity: 0; transform: translateY(12px) } to { opacity: 1; transform: none } }
+  @keyframes pop { 0% { transform: scale(0.85) } 100% { transform: scale(1) } }
+  @keyframes shimmer { from { background-position: -400px 0 } to { background-position: 400px 0 } }
+  @keyframes marquee-up { from { transform: translateY(0) } to { transform: translateY(-50%) } }
+  @keyframes marquee-down { from { transform: translateY(-50%) } to { transform: translateY(0) } }
+  @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+}
+
+html, body, #root { height: 100%; }
+body { @apply bg-cream text-ink antialiased; word-spacing: 0.06em; }
+
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100; }
+@utility btn-primary { @apply btn bg-brand-500 text-white hover:bg-brand-600 shadow-sm shadow-brand-500/20; }
+@utility btn-ghost { @apply btn text-ink/80 hover:bg-black/5; }
+@utility btn-outline { @apply btn border border-black/10 bg-white hover:bg-black/5; }
+@utility card { @apply rounded-2xl bg-white shadow-[0_1px_3px_rgba(0,0,0,0.06),0_8px_24px_-12px_rgba(0,0,0,0.12)] border border-black/5; }
+@utility input { @apply w-full rounded-xl border border-black/10 bg-white px-3 py-2.5 text-sm outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-100; }
+@utility label { @apply block text-sm font-medium text-ink/80 mb-1; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium; }
+@utility filter-chip { @apply inline-flex shrink-0 items-center gap-1.5 rounded-full border border-black/10 bg-white px-3.5 py-1.5 text-sm font-medium text-ink/80 transition hover:border-black/20; }
+@utility filter-chip-on { @apply filter-chip border-brand-500 bg-brand-50 text-brand-700 hover:border-brand-500; }
+@utility skeleton { @apply rounded-xl bg-[linear-gradient(90deg,#f1ece6_0px,#faf6f1_120px,#f1ece6_240px)] bg-[length:800px_100%] animate-shimmer; }
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.prose-chat p { @apply my-1; }
+.prose-chat strong { @apply font-semibold; }
+.prose-chat code { @apply rounded bg-black/5 px-1 text-[0.8em]; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee-up, .animate-marquee-down, .animate-float { animation: none; }
+}
+
+/* Edge/IE add their own reveal/clear buttons to inputs; we provide our own show/hide control. */
+input::-ms-reveal, input::-ms-clear { display: none; }

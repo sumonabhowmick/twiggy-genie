@@ -1,0 +1,17 @@
+# secrets
+.env
+*.env.local
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# node
+node_modules/
+frontend/dist/
+# local only
+sdd.md
+twiggy_genie_v1/
+*.zip
+# logs
+*.log
