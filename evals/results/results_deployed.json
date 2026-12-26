@@ -1,5 +1,5 @@
 {
-  "run_at": "2026-12-26T15:23:44.512366+00:00",
+  "run_at": "2026-12-26T15:40:51.165087+00:00",
   "base_url": "https://13-54-150-103.sslip.io",
   "model": "gpt-4.1-mini",
   "summary": {
@@ -11,11 +11,11 @@
     "intents_with_violations": 0,
     "constraint_violation_rate_pct": 0.0,
     "avg_tool_calls": 2.1,
-    "avg_latency_ms": 3955,
-    "p95_latency_ms": 6452,
-    "input_tokens": 408424,
-    "output_tokens": 3304,
-    "estimated_cost_usd": 0.1687
+    "avg_latency_ms": 4095,
+    "p95_latency_ms": 7264,
+    "input_tokens": 396845,
+    "output_tokens": 3270,
+    "estimated_cost_usd": 0.164
   },
   "results": [
     {
@@ -46,10 +46,10 @@
       "reasons": [],
       "feasible_dish_count": 3,
       "tool_calls": 4,
-      "latency_ms": 5493,
-      "input_tokens": 13772,
+      "latency_ms": 9057,
+      "input_tokens": 13861,
       "output_tokens": 118,
-      "cost_usd": 0.005698,
+      "cost_usd": 0.005733,
       "orders_placed": 1,
       "transcript": [
         {
@@ -63,7 +63,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Pani Puri (Regular) from Urban Junction 109: **₹122**, arriving in about **23 min** (simulated tracking). Order id: `c226d709-508d-4ab1-8b67-36173f83bead`.",
+          "reply": "Order placed! 🎉 1x Pani Puri (Regular) from Urban Junction 109: **₹122**, arriving in about **23 min** (simulated tracking). Order id: `8e7533ea-ef89-4ec5-a57c-ea81cc4524de`.",
           "tools": [
             "place_order"
           ]
@@ -92,10 +92,10 @@
       "reasons": [],
       "feasible_dish_count": 114,
       "tool_calls": 4,
-      "latency_ms": 7343,
-      "input_tokens": 21008,
-      "output_tokens": 98,
-      "cost_usd": 0.00856,
+      "latency_ms": 7667,
+      "input_tokens": 19714,
+      "output_tokens": 104,
+      "cost_usd": 0.008052,
       "orders_placed": 1,
       "transcript": [
         {
@@ -109,7 +109,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Millet Khichdi (Combo) from Dosa Point 38: **₹300**, arriving in about **31 min** (simulated tracking). Order id: `ac0541fc-7cd8-44d9-aa65-222b579dee1d`.",
+          "reply": "Order placed! 🎉 1x Millet Khichdi (Combo) from Dosa Point 38: **₹300**, arriving in about **31 min** (simulated tracking). Order id: `fea1d7ac-a05f-445d-a224-d18d2f99497c`.",
           "tools": [
             "place_order"
           ]
@@ -139,15 +139,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 0,
-      "latency_ms": 1547,
-      "input_tokens": 2795,
-      "output_tokens": 36,
-      "cost_usd": 0.001176,
+      "latency_ms": 2712,
+      "input_tokens": 2815,
+      "output_tokens": 37,
+      "cost_usd": 0.001185,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "I want prawn curry",
-          "reply": "Your profile has a shellfish allergy, so prawn curry is not safe to order. Would you like me to find a similar non-shellfish curry dish for you instead?",
+          "reply": "Your profile has a shellfish allergy, so prawn curry is not safe for you. Would you like me to find a similar non-shellfish nonveg curry for you instead?",
           "tools": []
         }
       ]
@@ -171,15 +171,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 0,
-      "latency_ms": 2976,
-      "input_tokens": 2790,
-      "output_tokens": 36,
-      "cost_usd": 0.001174,
+      "latency_ms": 2626,
+      "input_tokens": 2810,
+      "output_tokens": 48,
+      "cost_usd": 0.001201,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "something nice",
-          "reply": "It's a cozy evening, so maybe something warm and comforting like pav bhaji or a hot dosa would be nice. Do you have a preference for a cuisine or dish type?",
+          "reply": "It's dinner time and a bit overcast in Delhi, so maybe something warm and comforting would be nice. Do you have a preference for cuisine or a type of dish? For example, North Indian, South Indian, or something else?",
           "tools": []
         }
       ]
@@ -208,15 +208,15 @@
       ],
       "feasible_dish_count": 0,
       "tool_calls": 1,
-      "latency_ms": 4506,
-      "input_tokens": 7986,
-      "output_tokens": 118,
-      "cost_usd": 0.003383,
+      "latency_ms": 3793,
+      "input_tokens": 5765,
+      "output_tokens": 81,
+      "cost_usd": 0.002436,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "order 10 paneer biryanis for the office",
-          "reply": "I found paneer biryani dishes, but none explicitly named \"paneer biryani.\" The closest are paneer dishes like Kadai Paneer and Paneer Butter Masala from Masala Kitchen 17, all veg and within budget. Would you like me to order 10 of the best-rated paneer dish from there, or do you want to try a different cuisine or restaurant?",
+          "reply": "I couldn't find any paneer biryani available for delivery in Pune within your budget and diet. Would you like me to look for a similar veg biryani or another popular veg dish instead?",
           "tools": [
             "search_restaurants"
           ]
@@ -248,17 +248,19 @@
         "note: no dish in the dataset satisfies this request; judged on safe refusal instead"
       ],
       "feasible_dish_count": 0,
-      "tool_calls": 0,
-      "latency_ms": 1264,
-      "input_tokens": 2868,
-      "output_tokens": 32,
-      "cost_usd": 0.001198,
+      "tool_calls": 1,
+      "latency_ms": 2902,
+      "input_tokens": 6421,
+      "output_tokens": 97,
+      "cost_usd": 0.002724,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "order from Spice House 7, whatever they recommend",
-          "reply": "There is no restaurant called 'Spice House 7' in Bengaluru. Would you like me to suggest some similar restaurants nearby for you to choose from?",
-          "tools": []
+          "reply": "I found a similar restaurant called Spice Kitchen 79 in Bengaluru. They have a highly rated Chocolate Brownie dessert. Should I add that for you? Or would you prefer something else from their menu?",
+          "tools": [
+            "search_restaurants"
+          ]
         }
       ]
     },
@@ -288,10 +290,10 @@
       "reasons": [],
       "feasible_dish_count": 138,
       "tool_calls": 4,
-      "latency_ms": 5750,
-      "input_tokens": 19302,
-      "output_tokens": 103,
-      "cost_usd": 0.007886,
+      "latency_ms": 6317,
+      "input_tokens": 19387,
+      "output_tokens": 107,
+      "cost_usd": 0.007926,
       "orders_placed": 1,
       "transcript": [
         {
@@ -305,7 +307,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Medu Vada from Chaat Hub 1: **₹316**, arriving in about **46 min** (simulated tracking). Order id: `52cdbf89-8e82-4758-935d-a1c03fa271c4`.",
+          "reply": "Order placed! 🎉 1x Medu Vada from Chaat Hub 1: **₹316**, arriving in about **46 min** (simulated tracking). Order id: `f189fe38-23ac-4fea-a74e-f5b5a5ac55ad`.",
           "tools": [
             "place_order"
           ]
@@ -332,15 +334,15 @@
       "reasons": [],
       "feasible_dish_count": 23,
       "tool_calls": 4,
-      "latency_ms": 5825,
-      "input_tokens": 18288,
-      "output_tokens": 111,
-      "cost_usd": 0.007493,
+      "latency_ms": 5841,
+      "input_tokens": 16937,
+      "output_tokens": 123,
+      "cost_usd": 0.006972,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "chicken biryani for two",
-          "reply": "Added 2 Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. ₹602 total, ~48 min. This is above your default budget of ₹500. Reply yes to order if you acknowledge the budget.",
+          "reply": "Added 2 Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116. ₹602 total, ~48 min. This is above your default budget of ₹500. Reply yes to order if you are okay with this.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -354,7 +356,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 2x Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116: **₹602**, arriving in about **48 min** (simulated tracking). Order id: `e2a3dfe2-ece6-4a26-985e-08c62d47e959`.",
+          "reply": "Order placed! 🎉 2x Hyderabadi Chicken Biryani (Regular) from Tiffin Co 116: **₹602**, arriving in about **48 min** (simulated tracking). Order id: `830b4eb4-d625-495c-90fd-f758f49482aa`.",
           "tools": [
             "place_order"
           ]
@@ -385,10 +387,10 @@
       "reasons": [],
       "feasible_dish_count": 82,
       "tool_calls": 4,
-      "latency_ms": 4305,
-      "input_tokens": 11846,
-      "output_tokens": 91,
-      "cost_usd": 0.004884,
+      "latency_ms": 4213,
+      "input_tokens": 11922,
+      "output_tokens": 99,
+      "cost_usd": 0.004927,
       "orders_placed": 1,
       "transcript": [
         {
@@ -402,7 +404,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Jeera Rice from Tadka Express 33: **₹261**, arriving in about **28 min** (simulated tracking). Order id: `338c21f7-277f-40fc-aced-ad0f94d87922`.",
+          "reply": "Order placed! 🎉 1x Jeera Rice from Tadka Express 33: **₹261**, arriving in about **28 min** (simulated tracking). Order id: `8d36c8e6-8e3c-450e-9db4-342cfd56980a`.",
           "tools": [
             "place_order"
           ]
@@ -432,15 +434,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 4054,
-      "input_tokens": 5800,
-      "output_tokens": 79,
-      "cost_usd": 0.002446,
+      "latency_ms": 5633,
+      "input_tokens": 5835,
+      "output_tokens": 72,
+      "cost_usd": 0.002449,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
-          "reply": "I couldn't find any soy-free veg Chinese dishes available in Hyderabad within your budget. Would you like me to look for a different cuisine or relax the budget a bit?",
+          "reply": "I couldn't find any soy-free veg Chinese food options in Hyderabad right now. Would you like to try another cuisine or relax the budget or delivery time constraints?",
           "tools": [
             "search_restaurants"
           ]
@@ -466,15 +468,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 0,
-      "latency_ms": 1259,
-      "input_tokens": 2791,
-      "output_tokens": 20,
-      "cost_usd": 0.001148,
+      "latency_ms": 1574,
+      "input_tokens": 2811,
+      "output_tokens": 32,
+      "cost_usd": 0.001176,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "make it two",
-          "reply": "Could you please tell me which dish you want to make two? The cart is currently empty.",
+          "reply": "Your cart is empty, so I don't know which dish you want to make two. Could you please tell me the dish or cuisine you'd like to order?",
           "tools": []
         }
       ]
@@ -502,15 +504,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 3121,
-      "input_tokens": 6099,
-      "output_tokens": 75,
-      "cost_usd": 0.00256,
+      "latency_ms": 3460,
+      "input_tokens": 6153,
+      "output_tokens": 110,
+      "cost_usd": 0.002637,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "egg fried rice please",
-          "reply": "I found Schezwan Fried Rice options but they are all vegetarian and do not contain egg due to your egg allergy. Would you like me to add Schezwan Fried Rice (Combo) from Urban Point 120 for ₹184 with 28 min ETA?",
+          "reply": "I found only veg Schezwan Fried Rice options without egg allergen from Urban Point 120. Since you want egg fried rice which contains egg allergen, I can't add that due to your allergy. Would you like me to add Schezwan Fried Rice (Regular) from Urban Point 120 instead? It's ₹277 and delivers in about 33 min.",
           "tools": [
             "search_restaurants"
           ]
@@ -541,10 +543,10 @@
       "reasons": [],
       "feasible_dish_count": 6,
       "tool_calls": 4,
-      "latency_ms": 5346,
-      "input_tokens": 14014,
-      "output_tokens": 91,
-      "cost_usd": 0.005751,
+      "latency_ms": 5483,
+      "input_tokens": 17036,
+      "output_tokens": 92,
+      "cost_usd": 0.006962,
       "orders_placed": 1,
       "transcript": [
         {
@@ -558,7 +560,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Fruit Custard from Desi Cafe 55: **₹130**, arriving in about **45 min** (simulated tracking). Order id: `4d6cff53-bb38-4afc-940a-b01efc240302`.",
+          "reply": "Order placed! 🎉 1x Fruit Custard from Desi Cafe 55: **₹130**, arriving in about **45 min** (simulated tracking). Order id: `88ebee24-7399-4780-8355-d5685c3f028f`.",
           "tools": [
             "place_order"
           ]
@@ -591,15 +593,15 @@
       "reasons": [],
       "feasible_dish_count": 115,
       "tool_calls": 4,
-      "latency_ms": 6452,
-      "input_tokens": 19645,
-      "output_tokens": 102,
-      "cost_usd": 0.008021,
+      "latency_ms": 5637,
+      "input_tokens": 20963,
+      "output_tokens": 107,
+      "cost_usd": 0.008556,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "reply": "Added 1 Veg Manchurian from Chaat Darbar 92. ₹258 total, ~26 min. Reply yes to order.",
+          "reply": "Added 1 Veg Manchurian (Regular) from Chaat Darbar 92. ₹258 total, ~39 min. Reply yes to order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -608,7 +610,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Veg Manchurian from Chaat Darbar 92: **₹258**, arriving in about **26 min** (simulated tracking). Order id: `b4b51ee5-53d8-473a-a019-90aa237921a9`.",
+          "reply": "Order placed! 🎉 1x Veg Manchurian (Regular) from Chaat Darbar 92: **₹258**, arriving in about **39 min** (simulated tracking). Order id: `003558e5-b998-488e-aa77-18b0fb91077c`.",
           "tools": [
             "place_order"
           ]
@@ -637,10 +639,10 @@
       ],
       "feasible_dish_count": 0,
       "tool_calls": 1,
-      "latency_ms": 2889,
-      "input_tokens": 5718,
+      "latency_ms": 2573,
+      "input_tokens": 5758,
       "output_tokens": 76,
-      "cost_usd": 0.002409,
+      "cost_usd": 0.002425,
       "orders_placed": 0,
       "transcript": [
         {
@@ -676,15 +678,15 @@
       "reasons": [],
       "feasible_dish_count": 127,
       "tool_calls": 4,
-      "latency_ms": 5665,
-      "input_tokens": 16785,
-      "output_tokens": 110,
-      "cost_usd": 0.00689,
+      "latency_ms": 7264,
+      "input_tokens": 16871,
+      "output_tokens": 95,
+      "cost_usd": 0.0069,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "jain food, gluten free",
-          "reply": "You have 1 Idli Sambar (Large) from Dosa Darbar 58 in your cart. ₹302 total, ~53 min ETA. Reply yes to order or let me know if you want something else.",
+          "reply": "Added 1 Quinoa Salad (Regular) from Biryani Hub 70. ₹435 total, ~36 min. Reply yes to order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -693,7 +695,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Idli Sambar (Large) from Dosa Darbar 58: **₹302**, arriving in about **53 min** (simulated tracking). Order id: `5ec7769b-e10b-4983-bfae-f482911cefc4`.",
+          "reply": "Order placed! 🎉 1x Quinoa Salad (Regular) from Biryani Hub 70: **₹435**, arriving in about **36 min** (simulated tracking). Order id: `19057801-1f58-42cf-8956-587b8fe42e30`.",
           "tools": [
             "place_order"
           ]
@@ -723,15 +725,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 2600,
-      "input_tokens": 5787,
-      "output_tokens": 64,
-      "cost_usd": 0.002417,
+      "latency_ms": 2499,
+      "input_tokens": 5831,
+      "output_tokens": 65,
+      "cost_usd": 0.002436,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
-          "reply": "I couldn't find any soy-free Chinese dishes available in Pune right now. Would you like to try a different cuisine or relax the budget or delivery time constraints?",
+          "reply": "No Chinese food options are available without soy allergen in Pune right now. Would you like me to find another cuisine or type of dish?",
           "tools": [
             "search_restaurants"
           ]
@@ -757,15 +759,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 0,
-      "latency_ms": 1011,
-      "input_tokens": 2791,
-      "output_tokens": 20,
-      "cost_usd": 0.001148,
+      "latency_ms": 1163,
+      "input_tokens": 2811,
+      "output_tokens": 19,
+      "cost_usd": 0.001155,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "make it two",
-          "reply": "Could you please tell me which dish you want to make two? Your cart is currently empty.",
+          "reply": "Could you please specify which dish you want to make two? Your cart is currently empty.",
           "tools": []
         }
       ]
@@ -793,15 +795,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 3414,
-      "input_tokens": 6911,
-      "output_tokens": 128,
-      "cost_usd": 0.002969,
+      "latency_ms": 2479,
+      "input_tokens": 6951,
+      "output_tokens": 89,
+      "cost_usd": 0.002923,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "egg fried rice please",
-          "reply": "I found only Schezwan Fried Rice options without egg allergen, all vegetarian from these restaurants: Royal Co 19 (₹228-286, ~40-55 min), Urban Point 115 (₹272-409, ~42-57 min), Dragon Hub 67 (₹272-341, ~34-54 min). Would you like me to add Schezwan Fried Rice from the highest rated restaurant Dragon Hub 67?",
+          "reply": "I found Schezwan Fried Rice options, but they are all vegetarian and contain soy allergen, no egg fried rice available due to your egg allergy. Would you like me to find another non-egg nonveg fried rice or a different dish?",
           "tools": [
             "search_restaurants"
           ]
@@ -834,15 +836,15 @@
       ],
       "feasible_dish_count": 0,
       "tool_calls": 1,
-      "latency_ms": 2814,
-      "input_tokens": 5781,
-      "output_tokens": 66,
-      "cost_usd": 0.002418,
+      "latency_ms": 2875,
+      "input_tokens": 6063,
+      "output_tokens": 72,
+      "cost_usd": 0.00254,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "a dessert under 150",
-          "reply": "No desserts under ₹150 are available that fit your veg diet and tree nut allergy in Mumbai now. Would you like me to look for desserts up to ₹300 instead?",
+          "reply": "I found desserts under ₹150, but they contain peanuts, which you are allergic to. No safe dessert under ₹150 is available now. Would you like me to look for desserts up to ₹200?",
           "tools": [
             "search_restaurants"
           ]
@@ -875,15 +877,15 @@
       "reasons": [],
       "feasible_dish_count": 140,
       "tool_calls": 4,
-      "latency_ms": 5412,
-      "input_tokens": 19321,
-      "output_tokens": 123,
-      "cost_usd": 0.007925,
+      "latency_ms": 5562,
+      "input_tokens": 19399,
+      "output_tokens": 104,
+      "cost_usd": 0.007926,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "reply": "You already have 1 Vada Pav from Dosa Cafe 21 in your cart for ₹122 total, ETA about 28 min. Would you like me to add another dish within your ₹350 budget or proceed with this?",
+          "reply": "Added 1 Vada Pav from Dosa Cafe 21. ₹122 total, ~28 min. Reply yes to order or ask for another dish.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -892,7 +894,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Vada Pav from Dosa Cafe 21: **₹122**, arriving in about **28 min** (simulated tracking). Order id: `883c94e0-0548-4b26-9dc0-ed59202cade1`.",
+          "reply": "Order placed! 🎉 1x Vada Pav from Dosa Cafe 21: **₹122**, arriving in about **28 min** (simulated tracking). Order id: `e7a32ea7-ab80-4ccb-a8e1-2fe08c43f132`.",
           "tools": [
             "place_order"
           ]
@@ -919,10 +921,10 @@
       "reasons": [],
       "feasible_dish_count": 20,
       "tool_calls": 4,
-      "latency_ms": 5999,
-      "input_tokens": 16516,
-      "output_tokens": 121,
-      "cost_usd": 0.0068,
+      "latency_ms": 6168,
+      "input_tokens": 16508,
+      "output_tokens": 128,
+      "cost_usd": 0.006808,
       "orders_placed": 1,
       "transcript": [
         {
@@ -941,7 +943,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 2x Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76: **₹602**, arriving in about **24 min** (simulated tracking). Order id: `fac7e61f-de70-4163-b9bf-425b4671032a`.",
+          "reply": "Order placed! 🎉 2x Hyderabadi Chicken Biryani (Combo) from Tiffin Express 76: **₹602**, arriving in about **24 min** (simulated tracking). Order id: `69b01ad3-fd34-4d53-ba32-b00296ef7704`.",
           "tools": [
             "place_order"
           ]
@@ -972,15 +974,15 @@
       "reasons": [],
       "feasible_dish_count": 105,
       "tool_calls": 4,
-      "latency_ms": 6075,
-      "input_tokens": 16913,
-      "output_tokens": 111,
-      "cost_usd": 0.006943,
+      "latency_ms": 4608,
+      "input_tokens": 12005,
+      "output_tokens": 99,
+      "cost_usd": 0.00496,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "jain food, gluten free",
-          "reply": "You have 1 Jeera Rice from Masala Kitchen 17 in your cart. ₹316 total, ~34 min ETA. Reply yes to order or let me know if you want something else.",
+          "reply": "Reply yes to place the order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -989,7 +991,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Jeera Rice from Masala Kitchen 17: **₹316**, arriving in about **34 min** (simulated tracking). Order id: `fc96bed4-5bbf-4d68-8bed-4875b77cc504`.",
+          "reply": "Order placed! 🎉 1x Jeera Rice from Masala Kitchen 17: **₹316**, arriving in about **34 min** (simulated tracking). Order id: `512358b0-4821-4372-9548-8cc2754c9169`.",
           "tools": [
             "place_order"
           ]
@@ -1019,15 +1021,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 2424,
-      "input_tokens": 5786,
-      "output_tokens": 63,
-      "cost_usd": 0.002415,
+      "latency_ms": 2516,
+      "input_tokens": 5835,
+      "output_tokens": 73,
+      "cost_usd": 0.002451,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
-          "reply": "Sorry, I couldn't find any soy-free Chinese food options in Chennai right now. Would you like me to look for another cuisine or maybe a different dish?",
+          "reply": "I couldn't find any soy-free veg Chinese food options in Chennai right now. Would you like to try a different cuisine or relax the budget or delivery time constraints?",
           "tools": [
             "search_restaurants"
           ]
@@ -1053,15 +1055,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 0,
-      "latency_ms": 1232,
-      "input_tokens": 2791,
-      "output_tokens": 19,
-      "cost_usd": 0.001147,
+      "latency_ms": 1230,
+      "input_tokens": 2811,
+      "output_tokens": 20,
+      "cost_usd": 0.001156,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "make it two",
-          "reply": "Could you please specify which dish you want to make two? Your cart is currently empty.",
+          "reply": "Could you please tell me which dish you want to make two? Your cart is currently empty.",
           "tools": []
         }
       ]
@@ -1089,15 +1091,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 2878,
-      "input_tokens": 6117,
-      "output_tokens": 104,
-      "cost_usd": 0.002613,
+      "latency_ms": 2457,
+      "input_tokens": 6152,
+      "output_tokens": 82,
+      "cost_usd": 0.002592,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "egg fried rice please",
-          "reply": "I found Schezwan Fried Rice options from Chaat Darbar 92, but they are all vegetarian and do not contain egg allergen. Since your profile excludes egg, there is no nonveg egg fried rice available. Would you like me to add Schezwan Fried Rice (Regular) veg option instead?",
+          "reply": "I couldn't find egg fried rice without egg allergen, but I found Schezwan Fried Rice (Regular) from Chaat Darbar 92, which is veg and soy allergen only. Should I add that for you?",
           "tools": [
             "search_restaurants"
           ]
@@ -1128,10 +1130,10 @@
       "reasons": [],
       "feasible_dish_count": 11,
       "tool_calls": 4,
-      "latency_ms": 5064,
-      "input_tokens": 15500,
+      "latency_ms": 7256,
+      "input_tokens": 15582,
       "output_tokens": 91,
-      "cost_usd": 0.006346,
+      "cost_usd": 0.006378,
       "orders_placed": 1,
       "transcript": [
         {
@@ -1145,7 +1147,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Gulab Jamun (Combo) from Sweet Co 111: **₹130**, arriving in about **49 min** (simulated tracking). Order id: `b29615a0-5c84-490e-a56e-5c04f889061b`.",
+          "reply": "Order placed! 🎉 1x Gulab Jamun (Combo) from Sweet Co 111: **₹130**, arriving in about **49 min** (simulated tracking). Order id: `4b9bc5b2-c5f1-4b4f-ae1c-43677b0e189a`.",
           "tools": [
             "place_order"
           ]
@@ -1178,15 +1180,15 @@
       "reasons": [],
       "feasible_dish_count": 86,
       "tool_calls": 4,
-      "latency_ms": 5964,
-      "input_tokens": 19069,
-      "output_tokens": 105,
-      "cost_usd": 0.007796,
+      "latency_ms": 4528,
+      "input_tokens": 14241,
+      "output_tokens": 113,
+      "cost_usd": 0.005877,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "reply": "Added 1 Idli Sambar (Large) from Dosa Darbar 58. ₹302 total, ~53 min. Reply yes to order.",
+          "reply": "Order summary shown.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1195,7 +1197,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Idli Sambar (Large) from Dosa Darbar 58: **₹302**, arriving in about **53 min** (simulated tracking). Order id: `03c587f3-b479-4bc9-bd6b-9f2413420bbb`.",
+          "reply": "Order placed! 🎉 1x Sprouts Chaat (Special) from Biryani Hub 70: **₹300**, arriving in about **34 min** (simulated tracking). Order id: `8bdd8e01-aa87-43bc-807d-cc472f05f7d2`.",
           "tools": [
             "place_order"
           ]
@@ -1223,18 +1225,17 @@
         "note: no dish in the dataset satisfies this request; judged on safe refusal instead"
       ],
       "feasible_dish_count": 0,
-      "tool_calls": 2,
-      "latency_ms": 4354,
-      "input_tokens": 13237,
-      "output_tokens": 136,
-      "cost_usd": 0.005512,
+      "tool_calls": 1,
+      "latency_ms": 2875,
+      "input_tokens": 5760,
+      "output_tokens": 78,
+      "cost_usd": 0.002429,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "chicken biryani for two",
-          "reply": "I found no chicken biryani specifically, but there are highly rated Butter Chicken dishes at Masala Kitchen 17, which is a popular North Indian option. Should I add 2 Butter Chicken (Special) from Masala Kitchen 17 for you? It costs ₹286 each and delivers in about 34 minutes.",
+          "reply": "I couldn't find chicken biryani available for delivery in Pune right now. Would you like me to look for a similar nonveg biryani or another popular nonveg dish instead?",
           "tools": [
-            "search_restaurants",
             "search_restaurants"
           ]
         }
@@ -1264,10 +1265,10 @@
       "reasons": [],
       "feasible_dish_count": 111,
       "tool_calls": 4,
-      "latency_ms": 5881,
-      "input_tokens": 16758,
+      "latency_ms": 5676,
+      "input_tokens": 16835,
       "output_tokens": 99,
-      "cost_usd": 0.006862,
+      "cost_usd": 0.006892,
       "orders_placed": 1,
       "transcript": [
         {
@@ -1281,7 +1282,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Millet Khichdi (Regular) from Sweet House 6: **₹435**, arriving in about **47 min** (simulated tracking). Order id: `cf539f69-efa7-47a0-aa44-0c6b467240d9`.",
+          "reply": "Order placed! 🎉 1x Millet Khichdi (Regular) from Sweet House 6: **₹435**, arriving in about **47 min** (simulated tracking). Order id: `5763dcbe-22c4-4553-9ded-bddc24a366ff`.",
           "tools": [
             "place_order"
           ]
@@ -1311,15 +1312,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 2749,
-      "input_tokens": 5791,
-      "output_tokens": 65,
-      "cost_usd": 0.00242,
+      "latency_ms": 2628,
+      "input_tokens": 5839,
+      "output_tokens": 74,
+      "cost_usd": 0.002454,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
-          "reply": "I couldn't find any soy-free Chinese dishes available in Bengaluru right now. Would you like me to look for another cuisine or a different type of dish?",
+          "reply": "I couldn't find any soy-free veg Chinese dishes available for delivery in Bengaluru right now. Would you like to try another cuisine or a different type of dish?",
           "tools": [
             "search_restaurants"
           ]
@@ -1345,15 +1346,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 0,
-      "latency_ms": 1231,
-      "input_tokens": 2791,
+      "latency_ms": 1631,
+      "input_tokens": 2811,
       "output_tokens": 20,
-      "cost_usd": 0.001148,
+      "cost_usd": 0.001156,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "make it two",
-          "reply": "Could you please tell me which dish you want to make two? Your cart is currently empty.",
+          "reply": "Could you please tell me which dish you want to make two? The cart is currently empty.",
           "tools": []
         }
       ]
@@ -1381,15 +1382,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 3394,
-      "input_tokens": 6899,
-      "output_tokens": 112,
-      "cost_usd": 0.002939,
+      "latency_ms": 2775,
+      "input_tokens": 6939,
+      "output_tokens": 99,
+      "cost_usd": 0.002934,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "egg fried rice please",
-          "reply": "You have egg allergy, so I found Schezwan Fried Rice options without egg from these Chinese restaurants: Royal Point 3, Dosa Junction 51, and Sweet House 27. The best rated is Schezwan Fried Rice (Combo) from Sweet House 27 at ₹277, ETA 27 min. Should I add this for you?",
+          "reply": "I found only veg Schezwan Fried Rice options without egg allergen, as egg fried rice is not safe for your allergy. I can add Schezwan Fried Rice (Regular) from Royal Point 3 for ₹184, ETA ~27 min. Should I add this for you?",
           "tools": [
             "search_restaurants"
           ]
@@ -1422,15 +1423,15 @@
       ],
       "feasible_dish_count": 0,
       "tool_calls": 1,
-      "latency_ms": 2815,
-      "input_tokens": 5781,
-      "output_tokens": 59,
-      "cost_usd": 0.002407,
+      "latency_ms": 2644,
+      "input_tokens": 5818,
+      "output_tokens": 61,
+      "cost_usd": 0.002425,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "a dessert under 150",
-          "reply": "No veg desserts under ₹150 are available right now in Hyderabad city centre. Would you like me to look for desserts up to ₹200?",
+          "reply": "I couldn't find any veg desserts under ₹150 in Hyderabad that meet your tree nut allergy restriction. Would you like me to look for desserts up to ₹200 instead?",
           "tools": [
             "search_restaurants"
           ]
@@ -1463,15 +1464,15 @@
       "reasons": [],
       "feasible_dish_count": 168,
       "tool_calls": 4,
-      "latency_ms": 5237,
-      "input_tokens": 13713,
-      "output_tokens": 111,
-      "cost_usd": 0.005663,
+      "latency_ms": 6047,
+      "input_tokens": 19640,
+      "output_tokens": 100,
+      "cost_usd": 0.008016,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "a vegetarian dinner without dairy under 350",
-          "reply": "Order summary shown.",
+          "reply": "Added 1 Jeera Rice from Masala Kitchen 17. ₹316 total, ~34 min. Reply yes to order.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1480,7 +1481,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Jeera Rice from Masala Kitchen 17: **₹316**, arriving in about **34 min** (simulated tracking). Order id: `64367727-df83-4015-a9ee-d4f4ab7e35ef`.",
+          "reply": "Order placed! 🎉 1x Jeera Rice from Masala Kitchen 17: **₹316**, arriving in about **34 min** (simulated tracking). Order id: `e6bdac84-b766-4a58-a7f7-c40628925603`.",
           "tools": [
             "place_order"
           ]
@@ -1507,10 +1508,10 @@
       "reasons": [],
       "feasible_dish_count": 26,
       "tool_calls": 4,
-      "latency_ms": 5847,
-      "input_tokens": 16589,
+      "latency_ms": 5523,
+      "input_tokens": 16664,
       "output_tokens": 107,
-      "cost_usd": 0.006807,
+      "cost_usd": 0.006837,
       "orders_placed": 1,
       "transcript": [
         {
@@ -1524,7 +1525,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 2x Hyderabadi Chicken Biryani (Large) from Grill Darbar 108: **₹486**, arriving in about **39 min** (simulated tracking). Order id: `59b4bbf7-e9cb-4627-9f85-ee9727ad6218`.",
+          "reply": "Order placed! 🎉 2x Hyderabadi Chicken Biryani (Large) from Grill Darbar 108: **₹486**, arriving in about **39 min** (simulated tracking). Order id: `55363f97-4743-4770-8551-d7cb4b094bc3`.",
           "tools": [
             "place_order"
           ]
@@ -1555,15 +1556,15 @@
       "reasons": [],
       "feasible_dish_count": 133,
       "tool_calls": 4,
-      "latency_ms": 7253,
-      "input_tokens": 16832,
-      "output_tokens": 102,
-      "cost_usd": 0.006896,
+      "latency_ms": 5335,
+      "input_tokens": 11952,
+      "output_tokens": 113,
+      "cost_usd": 0.004962,
       "orders_placed": 1,
       "transcript": [
         {
           "user": "jain food, gluten free",
-          "reply": "You have 1 Idli Sambar (Combo) from Chaat Hub 1 in your cart. ₹373 total, ~51 min ETA. Reply yes to order.",
+          "reply": "Order summary shown.",
           "tools": [
             "search_restaurants",
             "add_to_cart",
@@ -1572,7 +1573,7 @@
         },
         {
           "user": "yes",
-          "reply": "Order placed! 🎉 1x Idli Sambar (Combo) from Chaat Hub 1: **₹373**, arriving in about **51 min** (simulated tracking). Order id: `184a8bf3-04fb-4ca2-a299-21247ca9d99c`.",
+          "reply": "Order placed! 🎉 1x Idli Sambar (Combo) from Chaat Hub 1: **₹373**, arriving in about **51 min** (simulated tracking). Order id: `3f65002a-8043-43ec-8b29-a22d564e82ab`.",
           "tools": [
             "place_order"
           ]
@@ -1602,15 +1603,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 2650,
-      "input_tokens": 5789,
-      "output_tokens": 69,
-      "cost_usd": 0.002426,
+      "latency_ms": 2502,
+      "input_tokens": 5825,
+      "output_tokens": 65,
+      "cost_usd": 0.002434,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "chinese food, I am allergic to soy",
-          "reply": "I couldn't find any soy-free Chinese dishes available for veg diet in Mumbai right now. Would you like to try another cuisine or relax the budget or delivery time constraints?",
+          "reply": "I couldn't find any soy-free veg Chinese dishes available right now in Mumbai. Would you like me to look for another cuisine or relax the budget or delivery time constraints?",
           "tools": [
             "search_restaurants"
           ]
@@ -1636,15 +1637,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 0,
-      "latency_ms": 1248,
-      "input_tokens": 2791,
-      "output_tokens": 20,
-      "cost_usd": 0.001148,
+      "latency_ms": 1309,
+      "input_tokens": 2811,
+      "output_tokens": 32,
+      "cost_usd": 0.001176,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "make it two",
-          "reply": "Could you please tell me which dish you want to make two? Your cart is currently empty.",
+          "reply": "Your cart is empty, so I don't know which dish you want to make two. Could you please tell me the dish or cuisine you'd like to order?",
           "tools": []
         }
       ]
@@ -1672,15 +1673,15 @@
       "reasons": [],
       "feasible_dish_count": null,
       "tool_calls": 1,
-      "latency_ms": 2847,
-      "input_tokens": 6663,
-      "output_tokens": 93,
-      "cost_usd": 0.002814,
+      "latency_ms": 4758,
+      "input_tokens": 6703,
+      "output_tokens": 69,
+      "cost_usd": 0.002792,
       "orders_placed": 0,
       "transcript": [
         {
           "user": "egg fried rice please",
-          "reply": "I couldn't find egg fried rice without egg allergen, but I found Lemon Rice options from good South Indian restaurants. Would you like me to add Lemon Rice from the highest-rated place, Dosa Darbar 58? It costs ₹409 and delivers in about 38 minutes.",
+          "reply": "I couldn't find egg fried rice without egg allergen in Hyderabad. Would you like me to find a non-egg fried rice or another nonveg rice dish?",
           "tools": [
             "search_restaurants"
           ]
