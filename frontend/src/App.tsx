@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { Navbar } from './components/Navbar'
 import { OrderNotifier } from './components/OrderNotifier'
 import { FloatingCartBar } from './components/FloatingCartBar'
@@ -7,18 +7,22 @@ import { Footer } from './components/Footer'
 import { useAuth } from './context/AuthContext'
 import LandingPage from './pages/LandingPage'
 import { ForgotPasswordPage, LoginPage, SignupPage } from './pages/AuthPages'
-import OnboardingPage from './pages/OnboardingPage'
-import HomePage from './pages/HomePage'
-import ChatPage from './pages/ChatPage'
-import ProfilePage from './pages/ProfilePage'
-import RestaurantsPage from './pages/RestaurantsPage'
-import RestaurantPage from './pages/RestaurantPage'
-import CartPage from './pages/CartPage'
-import OnePage from './pages/OnePage'
-import GroupPage from './pages/GroupPage'
-import FavouritesPage from './pages/FavouritesPage'
-import HelpPage from './pages/HelpPage'
-import { OrderDetailPage, OrdersPage } from './pages/OrdersPage'
+// Pages behind login load on demand (code splitting), so the first visit downloads only the landing/login code.
+const OnboardingPage = lazy(() => import('./pages/OnboardingPage'))
+const HomePage = lazy(() => import('./pages/HomePage'))
+const ChatPage = lazy(() => import('./pages/ChatPage'))
+const ProfilePage = lazy(() => import('./pages/ProfilePage'))
+const RestaurantsPage = lazy(() => import('./pages/RestaurantsPage'))
+const RestaurantPage = lazy(() => import('./pages/RestaurantPage'))
+const CartPage = lazy(() => import('./pages/CartPage'))
+const OnePage = lazy(() => import('./pages/OnePage'))
+const GroupPage = lazy(() => import('./pages/GroupPage'))
+const FavouritesPage = lazy(() => import('./pages/FavouritesPage'))
+const HelpPage = lazy(() => import('./pages/HelpPage'))
+const OrdersPage = lazy(() => import('./pages/OrdersPage').then(m => ({ default: m.OrdersPage })))
+const OrderDetailPage = lazy(() => import('./pages/OrdersPage').then(m => ({ default: m.OrderDetailPage })))
+
+const PageLoading = () => <div className="mx-auto max-w-5xl space-y-4 p-8"><div className="skeleton h-10 w-1/3" /><div className="skeleton h-40" /><div className="skeleton h-40" /></div>
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
@@ -37,7 +41,7 @@ export default function App() {
     <div className="flex min-h-full flex-col">
       {!bare && <Navbar />}
       <main className="flex-1">
-        <Routes>
+        <Suspense fallback={<PageLoading />}><Routes>
           <Route path="/" element={user ? <Navigate to="/home" replace /> : <LandingPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/signup" element={<SignupPage />} />
@@ -57,7 +61,7 @@ export default function App() {
           <Route path="/orders/:orderId" element={<Protected><OrderDetailPage /></Protected>} />
           <Route path="/profile" element={<Protected><ProfilePage /></Protected>} />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        </Routes></Suspense>
       </main>
       {user && !bare && pathname !== '/chat' && !pathname.startsWith('/group/') && <Footer />}
       {user && !bare && <FloatingCartBar />}
