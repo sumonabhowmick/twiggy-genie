@@ -31,7 +31,6 @@ function Hero() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link to="/signup" className="btn-primary px-6 py-3.5 text-base">Get started, it’s free<ArrowRight size={18} /></Link>
-            <Link to="/login" className="btn-outline px-6 py-3.5 text-base">Log in</Link>
           </div>
           <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-ink/60">
             <span><b className="text-ink">120</b> restaurants</span>
