@@ -21,7 +21,8 @@ echo "VITE_API_BASE_URL=${PUBLIC}" > .env.production.local
 npm ci --no-audit --no-fund
 npm run build
 
-if systemctl list-unit-files | grep -q '^twiggy.service'; then
+# (A file check, not `systemctl ... | grep -q`: with pipefail, grep -q closing the pipe early made that test fail.)
+if [[ -f /etc/systemd/system/twiggy.service ]]; then
   echo "==> Restarting"
   sudo systemctl restart twiggy
 fi
