@@ -1,17 +1,17 @@
 # Connecting an MCP client to Twiggy
 
-Endpoint: `https://<backend>/mcp` (local: `http://localhost:8010/mcp`) · Transport: **Streamable HTTP** (stateless) · Auth: `Authorization: Bearer <token>`
+Endpoint: `https://13-54-150-103.sslip.io/mcp` (local: `http://localhost:8010/mcp`) · Transport: **Streamable HTTP** (stateless) · Auth: `Authorization: Bearer <token>`
 
 ## 1. Get a token
 
 ```bash
-curl -X POST "https://<backend>/api/eval/token" -H "Content-Type: application/json" \
+curl -X POST "https://13-54-150-103.sslip.io/api/eval/token" -H "Content-Type: application/json" \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # {"token":"eyJ..."}
 ```
 PowerShell:
 ```powershell
-$t = (Invoke-RestMethod -Method Post -Uri "https://<backend>/api/eval/token" -ContentType "application/json" `
+$t = (Invoke-RestMethod -Method Post -Uri "https://13-54-150-103.sslip.io/api/eval/token" -ContentType "application/json" `
   -Body '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}').token
 ```
 A real account's token works too: `POST /api/auth/login` (email + password) returns a `challenge_id` and emails a 6-digit code; `POST /api/auth/login/verify` with `challenge_id` and `code` returns `access_token`.
@@ -19,9 +19,9 @@ A real account's token works too: `POST /api/auth/login` (email + password) retu
 ## 2. MCP Inspector (verified)
 
 ```bash
-npx @modelcontextprotocol/inspector --cli https://<backend>/mcp --transport http \
+npx @modelcontextprotocol/inspector --cli https://13-54-150-103.sslip.io/mcp --transport http \
   --header "Authorization: Bearer $TOKEN" --method tools/list
-npx @modelcontextprotocol/inspector --cli https://<backend>/mcp --transport http \
+npx @modelcontextprotocol/inspector --cli https://13-54-150-103.sslip.io/mcp --transport http \
   --header "Authorization: Bearer $TOKEN" --method tools/call --tool-name get_menu --tool-arg restaurant_id=R001
 ```
 UI mode: `npx @modelcontextprotocol/inspector`, choose *Streamable HTTP*, URL `…/mcp`, add header `Authorization: Bearer …`.
@@ -35,7 +35,7 @@ Claude Desktop and Cursor can reach remote HTTP servers through the `mcp-remote`
   "mcpServers": {
     "twiggy": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://<backend>/mcp", "--header", "Authorization:Bearer ${TWIGGY_TOKEN}"],
+      "args": ["-y", "mcp-remote", "https://13-54-150-103.sslip.io/mcp", "--header", "Authorization:Bearer ${TWIGGY_TOKEN}"],
       "env": { "TWIGGY_TOKEN": "eyJ..." }
     }
   }
@@ -43,7 +43,7 @@ Claude Desktop and Cursor can reach remote HTTP servers through the `mcp-remote`
 ```
 Cursor (`.cursor/mcp.json`) also accepts native remote servers:
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://<backend>/mcp", "headers": { "Authorization": "Bearer eyJ..." } } } }
+{ "mcpServers": { "twiggy": { "url": "https://13-54-150-103.sslip.io/mcp", "headers": { "Authorization": "Bearer eyJ..." } } } }
 ```
 (These configs follow the clients' documented formats. We verified with the official Python client and MCP Inspector, not with Claude Desktop itself.)
 

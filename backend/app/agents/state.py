@@ -26,6 +26,7 @@ class GenieState(TypedDict, total=False):
     preview_presented: bool  # auto preview shown without another agent reply (no repeated summary)
     turn_usage: dict  # token usage for this turn
     browse: bool  # this turn only shows options: cart tools are blocked in code
+    missing_restaurant: str | None  # the user named a restaurant not in their city: cart tools blocked this turn
 
 
 @dataclass

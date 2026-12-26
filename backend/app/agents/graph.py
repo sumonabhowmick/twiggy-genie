@@ -91,8 +91,14 @@ async def load_context(state: GenieState, runtime: Runtime[GenieContext]) -> dic
     else:
         route = "agent"
 
+    missing = None
+    if route == "agent":
+        try:
+            missing = await asyncio.to_thread(intent_rules.named_restaurant_problem, text, runtime.context.profile.get("city", ""))
+        except Exception:  # never block a turn because of this check
+            log.exception("restaurant name check failed")
     update: dict = {"constraints": merged, "route": route, "iterations": 0, "cart_changed": False,
-                    "browse": route == "agent" and intent_rules.is_browse(text),
+                    "browse": route == "agent" and intent_rules.is_browse(text), "missing_restaurant": missing,
                     "auto_previewed": False, "preview_presented": False, "turn_usage": {"input_tokens": 0, "output_tokens": 0, "llm_calls": 0}}
     if route == "agent":
         # Approval is only valid as the very next message after a preview.
@@ -111,6 +117,10 @@ async def agent(state: GenieState, runtime: Runtime[GenieContext]) -> dict:
                    "then reply with the 3 best eligible options as a short numbered list (dish, restaurant, price, delivery "
                    "time, and spice when relevant) and ask which one they'd like to add. Do NOT call add_to_cart or "
                    "preview_order this turn.") if state.get("browse") else ""
+    if state.get("missing_restaurant"):
+        browse_note += (f"\n\nRESTAURANT NOT FOUND: {state['missing_restaurant']} Tell the user that in one short "
+                        "sentence, then offer 2-3 real restaurants in their city that serve something similar (use "
+                        "search_restaurants) and ask which one they'd like. Do NOT add anything to the cart this turn.")
     system = SystemMessage(SYSTEM_PROMPT + "\n\n" + user_context_block(
         ctx.profile, state.get("constraints") or {}, ctx.preferences, cart, ctx.local_time) + browse_note)
     over_budget = state.get("iterations", 0) >= get_settings().agent_max_tool_iterations
@@ -179,7 +189,7 @@ _FRIENDLY_ERRORS = {
     "CART_RESTAURANT_CONFLICT": "That dish is from another restaurant", "CART_LIMIT": "All 3 carts are in use",
     "EMPTY_CART": "Your cart is empty", "ADDRESS_REQUIRED": "Needs a delivery address", "ITEM_NOT_IN_CART": "That item isn't in your cart",
     "DISH_NOT_FOUND": "Couldn't find that dish", "RESTAURANT_NOT_FOUND": "Couldn't find that restaurant",
-    "BROWSING_ONLY": "Showing you options first", "TOOL_NOT_AVAILABLE": "Waiting for your OK",
+    "BROWSING_ONLY": "Showing you options first", "NAMED_RESTAURANT_NOT_FOUND": "Couldn't find that restaurant here", "TOOL_NOT_AVAILABLE": "Waiting for your OK",
     "ORDER_NOT_FOUND": "Couldn't find that order", "CANCELLATION_NOT_ALLOWED": "This order can't be cancelled now",
 }
 
@@ -254,7 +264,12 @@ async def tools(state: GenieState, runtime: Runtime[GenieContext]) -> dict:
 
     for call in last.tool_calls:
         name = call["name"]
-        if state.get("browse") and name in ("add_to_cart", "preview_order"):
+        if state.get("missing_restaurant") and name in ("add_to_cart", "preview_order"):
+            result = {"ok": False, "error": {"code": "NAMED_RESTAURANT_NOT_FOUND", "message": state["missing_restaurant"]
+                      + " Don't substitute another restaurant: tell the user and ask which real option they want."},
+                      "duration_ms": 0}
+            args = call.get("args", {})
+        elif state.get("browse") and name in ("add_to_cart", "preview_order"):
             # Browsing turns never touch the cart, whatever the model tries.
             result = {"ok": False, "error": {"code": "BROWSING_ONLY", "message": "The user asked to see options. Show "
                       "them the choices and ask which one to add; don't change the cart this turn."}, "duration_ms": 0}
@@ -319,7 +334,15 @@ async def auto_preview(state: GenieState, runtime: Runtime[GenieContext]) -> dic
         said = last.content if isinstance(last, AIMessage) and isinstance(last.content, str) else ""
         if said.strip():
             # The agent already described the change; the summary card shows the rest. Don't repeat it.
-            nudge = "" if "yes" in said.lower() else "Reply yes to place the order."
+            data = result["data"]
+            if "₹" not in said:
+                # The agent didn't state what was added or the price: say it plainly, from the server's own preview.
+                items = ", ".join(f"{i['quantity']} × {i['name']}" for i in data.get("items", []))
+                where = (data.get("restaurant") or {}).get("name", "")
+                nudge = (f"Added {items}{' from ' + where if where else ''}. ₹{data['total_amount']} total"
+                         f"{', ~' + str(data['eta_minutes']) + ' min' if data.get('eta_minutes') else ''}. Reply yes to order.")
+            else:
+                nudge = "" if "yes" in said.lower() else "Reply yes to place the order."
             if nudge:
                 ctx.emit({"type": "token", "text": "\n\n" + nudge})
             return {**update, "preview_presented": True,

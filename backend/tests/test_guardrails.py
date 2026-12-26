@@ -106,3 +106,11 @@ def test_browse_vs_order_intent():
     assert not any(is_browse(i["text"]) for i in intents)   # every sample intent is still an order request
     for t in ["add the second one", "yes", "make it two", "Mujhe 300 ke andar kuch spicy veg chahiye"]:
         assert not is_browse(t), t
+
+
+def test_named_restaurant_must_exist_in_the_users_city():
+    from app.agents.intent import named_restaurant_problem as problem
+    assert "no restaurant called 'Spice House 7' in Bengaluru" in problem("order from Spice House 7, whatever they recommend", "Bengaluru")
+    assert "Hyderabad" in problem("get me something from spice house 64", "Bengaluru")      # exists, other city
+    assert problem("order from Chaat Hub 1", "Bengaluru") is None                             # exists here
+    assert problem("order 2 biryanis and make it spicy", "Bengaluru") is None                 # no restaurant named
