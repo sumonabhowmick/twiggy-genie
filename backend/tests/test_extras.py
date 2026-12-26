@@ -327,3 +327,16 @@ def test_cooking_note_is_confirmed_and_saved_on_the_order(client):
     order = client.post("/api/orders/place", json={"confirmation_id": preview["confirmation_id"], "budget_acknowledged": True}, headers=h).json()
     assert order["cooking_note"] == "less oil, no onion"
     assert client.get("/api/cart", headers=h).json()["cooking_note"] is None      # cleared for the next order
+
+
+def test_detected_location_served_or_not(client, monkeypatch):
+    from app.services import geo_service
+    def offline(*a, **k):
+        raise RuntimeError("offline in tests")
+    monkeypatch.setattr(geo_service.httpx, "get", offline)
+    geo_service._REVERSE_CACHE.clear()
+    h = cart_with(client)
+    kolkata = client.get("/api/geo/reverse", params={"lat": 22.5726, "lng": 88.3639}, headers=h).json()
+    assert kolkata["served"] is False and kolkata["pincode"] is None
+    blr = client.get("/api/geo/reverse", params={"lat": 12.9784, "lng": 77.6408}, headers=h).json()
+    assert blr["served"] is True and blr["city"] == "Bengaluru"

@@ -36,7 +36,29 @@ export function AddressForm({ onClose, onSaved, autoDetect = false }: { onClose:
   const finalLabel = label === 'Other' && customName.trim() ? customName.trim().replace(/\s+/g, ' ') : label
   const [busy, setBusy] = useState(false)
 
-  async function detect() { const c = await geo.locate(); if (c) setGps(c) }
+  // After detecting: is this spot in a city we serve? If yes, pre-fill its pincode and area; if not, say so.
+  const [outside, setOutside] = useState<string | null>(null)
+  const [checking, setChecking] = useState(false)
+  const [detectedCity, setDetectedCity] = useState<string | null>(null)
+  async function detect() {
+    setOutside(null)
+    const c = await geo.locate()
+    if (!c) return
+    setChecking(true)
+    try {
+      const r = await api<{ served: boolean; city: string | null; place: string | null; pincode: string | null; area: string | null }>(
+        `/api/geo/reverse?lat=${c.latitude}&lng=${c.longitude}`)
+      if (!r.served) {
+        setGps(null); setDetectedCity(null)
+        setOutside(`Twiggy doesn't deliver to ${r.place ?? 'your current location'} yet. We deliver in Bengaluru, Mumbai, Delhi, Hyderabad, Chennai and Pune: you can still add an address in one of these cities below.`)
+        return
+      }
+      setGps(c); setDetectedCity(r.city)
+      if (r.area && !area.trim()) setArea(r.area)
+      if (r.pincode) setPincode(r.pincode)
+    } catch { setGps(c) }  // lookup unavailable: keep the exact spot; the pincode is still checked on save
+    finally { setChecking(false) }
+  }
   useEffect(() => { if (autoDetect) detect() }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Identify the location as soon as a full pincode is typed.
@@ -82,14 +104,15 @@ export function AddressForm({ onClose, onSaved, autoDetect = false }: { onClose:
         <div className="flex-1 space-y-4 overflow-y-auto p-5">
           {/* Location */}
           <div className="rounded-2xl bg-cream p-4">
-            <button type="button" onClick={detect} disabled={geo.locating}
+            <button type="button" onClick={detect} disabled={geo.locating || checking}
               className="flex w-full items-center gap-2 rounded-xl border border-brand-200 bg-white px-3 py-2.5 text-sm font-bold text-brand-600 hover:bg-brand-50">
-              {geo.locating ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
-              {gps ? 'Exact location detected' : 'Detect my current location'}
+              {geo.locating || checking ? <Loader2 size={16} className="animate-spin" /> : <LocateFixed size={16} />}
+              {checking ? 'Checking your location…' : gps ? `Location detected${detectedCity ? ` · ${detectedCity}` : ''}` : 'Detect my current location'}
               {gps && <Check size={16} className="ml-auto text-green-600" />}
             </button>
             {geo.error && <p className="mt-1 text-xs text-red-600">{geo.error}</p>}
-            <p className="mt-2 text-xs text-ink/50">{gps ? 'Distances and delivery time will use this exact spot.' : "Not at this address right now? Skip this. We'll locate it from the area and pincode you enter."}</p>
+            {outside && <p role="alert" className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-xs font-medium text-red-700">{outside}</p>}
+            <p className="mt-2 text-xs text-ink/50">{gps ? 'Pincode filled in from your location. Distances and delivery time will use this exact spot.' : "Not at this address right now? Skip this. We'll locate it from the area and pincode you enter."}</p>
 
             <label className="label mt-3" htmlFor="af-pin">Pincode *</label>
             <input id="af-pin" inputMode="numeric" maxLength={6} className="input" placeholder="6-digit pincode" value={pincode}

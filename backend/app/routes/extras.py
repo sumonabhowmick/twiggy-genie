@@ -124,6 +124,14 @@ def pincode_lookup(pincode: str, user: User = Depends(current_user)):
     return found
 
 
+@router.get("/api/geo/reverse")
+def reverse_lookup(lat: float, lng: float, user: User = Depends(current_user)):
+    """After "Detect my current location": served or not, and the pincode/area to pre-fill."""
+    if not (-90 <= lat <= 90 and -180 <= lng <= 180):
+        raise TwiggyError("VALIDATION_ERROR", "Invalid location.")
+    return geo_service.reverse(lat, lng)
+
+
 @router.delete("/api/addresses/{address_id}")
 def delete_address(address_id: str, user: User = Depends(current_user), db: Session = Depends(get_db)):
     return {"addresses": engagement_service.delete_address(db, db.merge(user), address_id)}

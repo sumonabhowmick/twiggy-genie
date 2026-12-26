@@ -84,3 +84,45 @@ def locate_area(area: str, pincode: str, city: str, near: tuple[float, float]) -
         log.info("area lookup failed for %s: %s", query, exc)
     _AREA_CACHE[query] = result
     return result
+
+
+# ----- detected location -> served or not, plus pincode and area -----
+_REVERSE_CACHE: dict[tuple[float, float], dict] = {}
+
+
+def reverse(lat: float, lng: float) -> dict:
+    """Is a detected location in a city Twiggy serves, and which pincode/area is it?
+
+    Served-or-not is decided here from the distance to the six cities (no outside call). The pincode and place name
+    come from OpenStreetMap using the location ROUNDED to about 1 km, never the exact GPS spot.
+    """
+    from app.utils.distance import nearest_city
+    city, km = nearest_city(lat, lng)
+    served = km <= SERVICE_RADIUS_KM
+    out = {"served": served, "city": city if served else None, "nearest_city": city, "distance_km": round(km),
+           "pincode": None, "area": None, "place": None}
+    key = (round(lat, 2), round(lng, 2))  # ~1.1 km grid: enough for a pincode, not an exact address
+    if key in _REVERSE_CACHE:
+        return {**out, **_REVERSE_CACHE[key]}
+    found: dict = {}
+    try:
+        with _LOCK:
+            wait = 1.0 - (time.monotonic() - _last_call[0])
+            if wait > 0:
+                time.sleep(wait)
+            _last_call[0] = time.monotonic()
+            r = httpx.get("https://nominatim.openstreetmap.org/reverse", timeout=5,
+                          headers={"User-Agent": "TwiggyGenie/1.0 (demo food ordering app)"},
+                          params={"lat": key[0], "lon": key[1], "format": "json", "zoom": 16, "addressdetails": 1})
+        r.raise_for_status()
+        a = r.json().get("address", {})
+        place = a.get("city") or a.get("town") or a.get("state_district") or a.get("county") or a.get("state")
+        found["place"] = place
+        pin = (a.get("postcode") or "").replace(" ", "")
+        if served and len(pin) == 6 and pin.isdigit() and city_for_pincode(pin) == city:
+            found["pincode"] = pin
+            found["area"] = a.get("suburb") or a.get("neighbourhood") or a.get("city_district") or a.get("road")
+    except Exception as exc:  # offline or rate-limited: served/not-served still works, the user types the pincode
+        log.info("reverse lookup failed: %s", exc)
+    _REVERSE_CACHE[key] = found
+    return {**out, **found}
